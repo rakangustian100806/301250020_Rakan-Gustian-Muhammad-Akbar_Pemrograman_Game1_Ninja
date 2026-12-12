@@ -45,5 +45,6 @@ berkurang satu.
 - Shuriken dan bintang emas: "Shuriken pixel art" oleh Loel,
   lisensi CC0 — https://opengameart.org/content/shuriken-pixel-art
 - Latar malam digambar di dalam kode; efek asap berupa partikel kode.
-- Suara dibuat dari gelombang sinus di dalam kode; tanpa file suara
-  dan tanpa musik latar.
+- Efek suara berupa file .wav di folder `snd/` (`lempar.wav`,
+  `kena.wav`, `bonus.wav`, `bonus_ganda.wav`, `kalah.wav`) yang
+  dibuat sendiri; tanpa musik latar.

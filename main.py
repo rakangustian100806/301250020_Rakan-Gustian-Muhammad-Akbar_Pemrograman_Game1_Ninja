@@ -10,14 +10,13 @@ nyawa, powerup, efek hancur, dan layar game over), tetapi tema dan
 kodenya dibuat sendiri: ninja biru melawan ninja musuh merah dengan
 shuriken. Sprite memakai aset CC0 (domain publik) dari paket
 "Ninja Adventure" oleh Pixel-Boy dan AAA serta "Shuriken pixel art"
-oleh Loel; latar malam digambar di kode. Suara dibuat dari gelombang
-sinus di dalam kode, tanpa file suara dan tanpa musik latar.
+oleh Loel; latar malam digambar di kode. Efek suara berupa file .wav
+di folder snd/ yang dibuat sendiri, tanpa musik latar.
 """
 
 import math
 import random
 import sys
-from array import array
 from pathlib import Path
 
 import pygame
@@ -106,6 +105,7 @@ def buat_latar():
 
 
 FOLDER_ASET = Path(__file__).resolve().parent / "img"
+FOLDER_SUARA = Path(__file__).resolve().parent / "snd"
 
 
 def muat_gambar(nama, ukuran=None):
@@ -161,8 +161,13 @@ class Gambar:
                       "obat": muat_gambar("hati.png")}
 
 
-class PembuatSuara:
-    """Membuat efek suara dari gelombang sinus; tanpa file audio."""
+class Suara:
+    """Memuat efek suara .wav dari folder snd sekali di awal.
+
+    File suaranya dibuat sendiri. Bila mixer gagal diinisialisasi
+    atau file tidak terbaca, suara itu dilewati dan game tetap jalan
+    tanpa suara.
+    """
 
     def __init__(self):
         try:
@@ -170,30 +175,19 @@ class PembuatSuara:
             self.aktif = True
         except pygame.error:
             self.aktif = False
-        self.lempar = self._nada(1100, 0.08, 0.10, turun=True)
-        self.kena = self._nada(180, 0.22, 0.26, turun=True)
-        self.bonus = self._nada(700, 0.10, 0.16, turun=False)
-        self.bonus2 = self._nada(1050, 0.12, 0.16, turun=False)
-        self.kalah = self._nada(110, 0.5, 0.32, turun=True)
+        self.lempar = self._muat("lempar.wav")
+        self.kena = self._muat("kena.wav")
+        self.bonus = self._muat("bonus.wav")
+        self.bonus2 = self._muat("bonus_ganda.wav")
+        self.kalah = self._muat("kalah.wav")
 
-    def _nada(self, frekuensi, durasi, volume, turun):
+    def _muat(self, nama):
         if not self.aktif:
             return None
         try:
-            laju = pygame.mixer.get_init()[0]
-        except (TypeError, pygame.error):
+            return pygame.mixer.Sound(str(FOLDER_SUARA / nama))
+        except (pygame.error, FileNotFoundError):
             return None
-        jumlah = int(laju * durasi)
-        sampel = array("h")
-        for i in range(jumlah):
-            t = i / jumlah
-            nada = frekuensi * (1 - 0.6 * t) if turun \
-                else frekuensi * (1 + 0.5 * t)
-            nilai = int(32767 * volume * (1 - t)
-                        * math.sin(2 * math.pi * nada * i / laju))
-            sampel.append(nilai)
-            sampel.append(nilai)  # stereo: kiri dan kanan sama
-        return pygame.mixer.Sound(buffer=sampel.tobytes())
 
     @staticmethod
     def mainkan(suara):
@@ -421,7 +415,7 @@ class Permainan:
 
     def __init__(self):
         self.gambar_aset = Gambar()
-        self.suara = PembuatSuara()
+        self.suara = Suara()
         self.font_kecil = pygame.font.Font(None, 30)
         self.font_besar = pygame.font.Font(None, 76)
         self.font_sedang = pygame.font.Font(None, 36)
